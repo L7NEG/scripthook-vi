@@ -288,7 +288,7 @@ void ScriptMain(void*) {
         }
         if (menu->IsOpen()) vi::DisableMenuControls();
 
-        if (t.settings.showStatus && !t.Status().empty()) {  // a small dark pill at the top left
+        if ((t.settings.showStatus || t.HasNotice()) && !t.Status().empty()) {  // a small dark pill at the top left
             ui::DrawCmd bg, d;
             d.kind = ui::DrawCmd::Text;
             d.text = t.Status();
