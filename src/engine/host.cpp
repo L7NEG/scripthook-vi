@@ -133,6 +133,7 @@ struct HostAbi {
         return SHVI_E_UNSUPPORTED;
     }
     static int ScriptTaskIsCompleted(std::uint64_t, std::int32_t*) { return SHVI_E_UNSUPPORTED; }
+    static int ScriptOwnerTick() { return SHVI_OK; }  // no game scripts here: nothing to wait for
 };
 
 Host::Host(HostConfig cfg)
@@ -174,6 +175,7 @@ Host::Host(HostConfig cfg)
     api_.script_context_leave = &HostAbi::ScriptContextLeave;
     api_.script_native_task = &HostAbi::ScriptNativeTask;
     api_.script_task_is_completed = &HostAbi::ScriptTaskIsCompleted;
+    api_.script_owner_tick = &HostAbi::ScriptOwnerTick;
 }
 
 Host::~Host() {

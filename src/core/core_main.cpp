@@ -350,6 +350,12 @@ int ApiHudHelpClear(std::uint64_t id) {
     if (!InGameCallback("hud_help_clear")) return SHVI_E_NOT_READY;
     return g->profile->ClearHelp(id);
 }
+int ApiScriptOwnerTick() {
+    if (!g || !g->profile) return SHVI_E_NOT_READY;
+    if (g->guard.Latched()) return SHVI_E_BLOCKED;
+    if (!InGameCallback("script_owner_tick")) return SHVI_E_NOT_READY;
+    return g->profile->OwnerTick();
+}
 
 int ApiScriptContextEnter(std::uint32_t program) {
     if (!g || !g->profile) return SHVI_E_NOT_READY;
@@ -473,6 +479,7 @@ const shvi_api g_api = {
     ApiHudSubtitleShow, ApiHudSubtitleClear, ApiHudHelpShow, ApiHudHelpClear,  // 1.8
     ApiScriptContextEnter, ApiScriptContextLeave,                              // 1.9
     ApiScriptNativeTask, ApiScriptTaskIsCompleted,                             // 1.9
+    ApiScriptOwnerTick,                                                        // 1.10
 };
 
 // ------------------------------------------------------------------ startup
@@ -538,6 +545,7 @@ int FinishStart(std::unique_ptr<Core> core, pe::Module exe, ResolveResult rr, st
                                               prof->VectorFixup());
     Core* raw = core.get();
     core->invoker->SetGate([raw] { return raw->guard.Allowed(); });
+    core->invoker->SetFaultRecovery(prof->NativeFaultRecovery());
     std::wstring cm = host.shviDir + L"\\crossmap\\" + std::to_wstring(prof->Build()) + L".txt";
     if (core->crossmap.LoadFile(cm)) {
         core->invoker->SetCrossmap(&core->crossmap);
